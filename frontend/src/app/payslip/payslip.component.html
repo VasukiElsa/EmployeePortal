@@ -1,0 +1,105 @@
+<div class="payslip-container">
+  <div class="header">
+    <div class="header-content">
+      <button class="back-btn" (click)="goBack()">
+        <span class="back-icon">←</span>
+        Back to Dashboard
+      </button>
+      <div class="header-text">
+        <h1>Employee Payslip</h1>
+        <p class="subtitle">View and download your monthly payslip</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employee Info Section -->
+  <div class="info-section">
+    <div class="info-card">
+      <h3>Employee Information</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label">Employee ID:</span>
+          <span class="value">{{ employeeId }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Month:</span>
+          <select class="form-select" [(ngModel)]="selectedMonth" (change)="onMonthChange()">
+            <option *ngFor="let month of months" [value]="month.value">
+              {{ month.label }}
+            </option>
+          </select>
+        </div>
+        <div class="info-item">
+          <span class="label">Year:</span>
+          <select class="form-select" [(ngModel)]="selectedYear" (change)="onYearChange()">
+            <option *ngFor="let year of years" [value]="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="info-actions">
+        <button class="btn btn-secondary" (click)="refreshPayslip()">
+          <span class="btn-icon">🔄</span>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Fetching payslip data for {{ getMonthLabel(selectedMonth) }} {{ selectedYear }}...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h3>Error</h3>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="refreshPayslip()">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Payslip Data -->
+  <div *ngIf="payslipData && !loading" class="payslip-data">
+    <div class="success-card">
+      <div class="success-icon">✅</div>
+      <h3>Payslip Generated Successfully</h3>
+      <p class="message">{{ payslipData.message }}</p>
+      
+
+      
+      <div class="action-buttons">
+        <button class="btn btn-primary" (click)="downloadPayslip()">
+          <span class="btn-icon">📄</span>
+          View PDF
+        </button>
+        <button class="btn btn-secondary" (click)="savePayslipLocally()">
+          <span class="btn-icon">💾</span>
+          Save Locally
+        </button>
+        <button class="btn btn-secondary" (click)="printPayslip()">
+          <span class="btn-icon">🖨️</span>
+          Print Payslip
+        </button>
+        <button class="btn btn-secondary" (click)="refreshPayslip()">
+          <span class="btn-icon">🔄</span>
+          Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Data State -->
+  <div *ngIf="!payslipData && !loading && !error" class="no-data">
+    <div class="no-data-icon">📋</div>
+    <h3>No Payslip Data</h3>
+    <p>Select a month and year, then click the refresh button to fetch your payslip.</p>
+    <button class="btn btn-primary" (click)="refreshPayslip()">
+      Fetch Payslip
+    </button>
+  </div>
+</div>

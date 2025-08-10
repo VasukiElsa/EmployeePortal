@@ -1,0 +1,226 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <div class="logo">
+        <i class="fas fa-building"></i>
+        <span>Employee Portal</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info" (click)="toggleProfileDropdown()">
+        <div class="user-avatar"><i class="fas fa-user"></i> </div>
+        <span class="user-name">{{ getEmployeeName() }}</span>
+        <i class="fas fa-chevron-down" [class.rotated]="showProfileDropdown"></i>
+      </div>
+      <!-- Profile Dropdown -->
+      <div class="profile-dropdown" *ngIf="showProfileDropdown">
+        <div class="dropdown-item" (click)="viewProfile()">
+          <i class="fas fa-user"></i>
+          <span>View Profile</span>
+        </div>
+        <div class="dropdown-item" (click)="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Sidebar -->
+  <nav class="sidebar">
+    <div class="nav-section">
+      <h3>Main</h3>
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <a routerLink="/dashboard" routerLinkActive="active">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/profile" routerLinkActive="active">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/leave-report" routerLinkActive="active">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Leave Management</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <h3>Services</h3>
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a routerLink="/payslip" routerLinkActive="active">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Payslip</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="content-header">
+      <h1>Welcome back, {{ getEmployeeName() }}!</h1>
+      <p>Here's what's happening with your account today.</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading your data...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage" class="error-container">
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!isLoading && !errorMessage">
+      <!-- Quick Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ getLeaveBalance() }}</h3>
+            <p>Leave Balance</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ getCurrentTime() }}</h3>
+            <p>Current Time</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-calendar"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ getCurrentDate() }}</h3>
+            <p>Today's Date</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <div class="stat-content">
+            <h3>{{ getEmployeeId() }}</h3>
+            <p>Employee ID</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Sections -->
+      <div class="content-grid">
+        <!-- Employee Profile Section -->
+        <div class="content-card">
+          <div class="card-header">
+            <h2><i class="fas fa-user"></i> Employee Profile</h2>
+            <a routerLink="/profile" class="view-all">View Full Profile</a>
+          </div>
+          <div class="profile-summary">
+            <div class="profile-avatar">
+              <div class="avatar-emoji"><i class="fas fa-user"></i> </div>
+            </div>
+            <div class="profile-details">
+              <h3>{{ getEmployeeName() }}</h3>
+              <p class="designation">{{ getEmployeeDesignation() }}</p>
+              <p class="department">{{ getEmployeeDepartment() }}</p>
+              <p class="employee-id">{{ getEmployeeId() }}</p>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat">
+              <span class="label">Experience</span>
+              <span class="value">5 years</span>
+            </div>
+            <div class="stat">
+              <span class="label">Location</span>
+              <span class="value">{{ employeeProfile?.CITY || 'Not specified' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leave Management Section -->
+        <div class="content-card">
+          <div class="card-header">
+            <h2><i class="fas fa-calendar-alt"></i> Leave Management</h2>
+            <a routerLink="/leave-report" class="view-all">View All</a>
+          </div>
+          <div class="leave-summary">
+            <div class="leave-balance">
+              <h3>Leave Balance</h3>
+              <div class="balance-grid">
+                <div class="balance-item">
+                  <span class="balance-number">{{ getLeaveBalance() }}</span>
+                  <span class="balance-label">Available</span>
+                </div>
+                <div class="balance-item">
+                  <span class="balance-number">{{ leaveData.length > 0 ? leaveData[0].USED_LEAVES : '0' }}</span>
+                  <span class="balance-label">Used</span>
+                </div>
+                <div class="balance-item">
+                  <span class="balance-number">{{ leaveData.length > 0 ? leaveData[0].ENTITLED_LEAVES : '0' }}</span>
+                  <span class="balance-label">Total</span>
+                </div>
+              </div>
+            </div>
+            <div class="recent-leaves">
+              <h4>Recent Leave Requests</h4>
+              <div class="leave-item" *ngFor="let leave of getRecentLeaves()">
+                <span class="leave-date">{{ leave.LEAVE_START_DATE | date:'MMM dd' }} - {{ leave.LEAVE_END_DATE | date:'MMM dd, yyyy' }}</span>
+                <span class="leave-status approved">{{ leave.LEAVE_DESCRIPTION }}</span>
+              </div>
+              <div *ngIf="leaveData.length === 0" class="no-leaves">
+                <p>No recent leave requests</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payslip Section -->
+        <div class="content-card">
+          <div class="card-header">
+            <h2><i class="fas fa-file-invoice-dollar"></i> Payslip</h2>
+            <a routerLink="/payslip" class="view-all">View All</a>
+          </div>
+          <div class="payslip-summary">
+            <div class="current-month">
+              <h3>{{ getCurrentMonthYear() }}</h3>
+              <div class="payslip-info">
+                <div class="info-item">
+                  <span class="label">Employee ID</span>
+                  <span class="value">{{ getEmployeeId() }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Status</span>
+                  <span class="value">Available</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="download-btn" routerLink="/payslip">
+            <i class="fas fa-file-invoice-dollar"></i>
+            View Payslip
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

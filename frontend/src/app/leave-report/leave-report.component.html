@@ -1,0 +1,139 @@
+<div class="leave-container">
+  <!-- Header -->
+  <header class="leave-header">
+    <div class="header-content">
+      <button class="back-btn" routerLink="/dashboard">
+        <i class="fas fa-arrow-left"></i>
+        Back to Dashboard
+      </button>
+      <h1>Leave Management</h1>
+    </div>
+  </header>
+
+  <div class="leave-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading leave data...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage" class="error-container">
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <!-- Leave Content -->
+    <div *ngIf="!isLoading && !errorMessage">
+      <!-- Leave Balance Overview -->
+      <div class="balance-overview">
+        <div class="balance-card">
+          <h2>Leave Balance</h2>
+          <div class="balance-grid">
+            <div class="balance-item">
+              <div class="balance-icon">
+                <i class="fas fa-calendar-check"></i>
+              </div>
+              <div class="balance-info">
+                <span class="balance-number">{{ getLeaveBalance() }}</span>
+                <span class="balance-label">Available Leave</span>
+              </div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-icon">
+                <i class="fas fa-procedures"></i>
+              </div>
+              <div class="balance-info">
+                <span class="balance-number">{{ getUsedLeaves() }}</span>
+                <span class="balance-label">Used Leave</span>
+              </div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-icon">
+                <i class="fas fa-user-clock"></i>
+              </div>
+              <div class="balance-info">
+                <span class="balance-number">{{ getTotalLeaves() }}</span>
+                <span class="balance-label">Total Entitled</span>
+              </div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="balance-info">
+                <span class="balance-number">{{ leaves.length > 0 ? leaves[0].USED_LEAVE_HOURS : '0' }}</span>
+                <span class="balance-label">Hours Used</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave History -->
+      <div class="leave-history-section">
+        <div class="history-card">
+          <div class="card-header">
+            <h2><i class="fas fa-history"></i> Leave History</h2>
+            <div class="filter-controls">
+              <select class="filter-select" [(ngModel)]="selectedFilter">
+                <option value="all">All Leaves</option>
+                <option value="paid">Paid Leave</option>
+                <option value="unpaid">Unpaid Leave</option>
+                <option value="sick">Sick Leave</option>
+                <option value="personal">Personal Leave</option>
+              </select>
+              <select class="filter-select" [(ngModel)]="selectedSort">
+                <option value="date">Sort by Date</option>
+                <option value="type">Sort by Type</option>
+                <option value="status">Sort by Duration</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="history-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Duration</th>
+                  <th>Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let leave of filteredLeaves">
+                  <td>
+                    <div class="leave-type">
+                      <i [class]="getLeaveTypeIcon(leave.LEAVE_DESCRIPTION)"></i>
+                      {{ leave.LEAVE_DESCRIPTION }}
+                    </div>
+                  </td>
+                  <td>{{ leave.LEAVE_START_DATE | date:'MMM dd, yyyy' }}</td>
+                  <td>{{ leave.LEAVE_END_DATE | date:'MMM dd, yyyy' }}</td>
+                  <td>{{ leave.USED_LEAVES }} days</td>
+                  <td>{{ leave.USED_LEAVE_HOURS }} hours</td>
+                </tr>
+                <tr *ngIf="filteredLeaves.length === 0">
+                  <td colspan="5" class="no-data">
+                    <p>No leave records found</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <button class="page-btn" [disabled]="currentPage === 1" (click)="previousPage()">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+            <button class="page-btn" [disabled]="currentPage === totalPages" (click)="nextPage()">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

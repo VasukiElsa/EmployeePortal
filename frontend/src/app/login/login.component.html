@@ -1,0 +1,38 @@
+<div class="login-page">
+  <div class="left-section">
+    <!-- The image will be set as a background in CSS -->
+  </div>
+  <div class="right-section">
+    <div class="login-container">
+      <div class="header">
+        <h2>Employee Portal</h2>
+      </div>
+      <form class="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            [(ngModel)]="user"
+            name="username"
+            placeholder="Enter your employee ID"
+          >
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            [(ngModel)]="pass"
+            name="password"
+            placeholder="Enter your password"
+          >
+        </div>
+        <button type="submit" (click)="onLogin()" class="login-btn">Login</button>
+        <div *ngIf="message" class="error-message">
+          {{ message }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
