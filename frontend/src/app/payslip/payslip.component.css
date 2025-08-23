@@ -263,6 +263,18 @@
   transform: translateY(-1px);
 }
 
+/* Email button specific styling */
+.email-btn {
+  background: #e3f2fd;
+  color: #1976d2;
+  border: 1px solid #bbdefb;
+}
+
+.email-btn:hover {
+  background: #bbdefb;
+  color: #1565c0;
+}
+
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;

@@ -117,6 +117,36 @@ export class PayslipComponent implements OnInit {
     }
   }
 
+  sendEmail(): void {
+    if (this.payslipData?.pdf_url) {
+      const monthLabel = this.getMonthLabel(this.selectedMonth);
+      
+      // Create email subject and body
+      const subject = encodeURIComponent(`Payslip for ${monthLabel} ${this.selectedYear}`);
+      const body = encodeURIComponent(`Dear Employee,\n\nPlease find attached your payslip for ${monthLabel} ${this.selectedYear}.\n\nBest regards,\nHR Department`);
+      
+      // Create Gmail compose URL
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=&su=${subject}&body=${body}`;
+      
+      // First, download the payslip automatically
+      this.savePayslipLocally();
+      
+      // Open Gmail compose window after a short delay
+      setTimeout(() => {
+        window.open(gmailUrl, '_blank');
+        
+        // Show helpful instructions
+        setTimeout(() => {
+          const instructions = `📧 Gmail compose window opened!\n\n📎 To attach the payslip:\n1. The payslip has been downloaded to your computer\n2. In Gmail, click the attachment icon (📎)\n3. Select the downloaded file: payslip_${this.employeeId}_${this.selectedMonth}_${this.selectedYear}.pdf\n4. Complete your email and send`;
+          
+          if (confirm(instructions + '\n\nClick OK to continue or Cancel to close this message.')) {
+            // User clicked OK, do nothing more
+          }
+        }, 1500);
+      }, 500);
+    }
+  }
+
 
 
   getMonthLabel(monthValue: string): string {
